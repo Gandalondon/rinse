@@ -60,6 +60,11 @@ class RinseViewModel(app: Application) : AndroidViewModel(app) {
         if (_ui.value.snap.retryStart) Rinse.start(c) else Rinse.refresh(c)
     }
 
+    fun alreadyDone() {
+        Rinse.dismissUpkeep(c)
+        _ui.value = _ui.value.copy(clock = System.currentTimeMillis()) // redraw without the message
+    }
+
     private fun act(block: suspend () -> Snapshot) {
         if (_ui.value.busy) return
         _ui.value = _ui.value.copy(busy = true)

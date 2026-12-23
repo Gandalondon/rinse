@@ -37,6 +37,13 @@ object Rinse {
 
     suspend fun stop(c: Context): Snapshot = withContext(Dispatchers.IO) { dishwasher(c).stop() }.also { publish(c, it) }
 
+    /** Already done: clears the salt, rinse aid, filter and care message from the app, widget and notification. */
+    fun dismissUpkeep(c: Context) {
+        store(c).dismissUpkeep()
+        Notify.clear(c)
+        RinseWidget.updateAll(c, store(c).snapshot)
+    }
+
     fun publish(c: Context, snap: Snapshot, schedule: Boolean = true) {
         RinseWidget.updateAll(c, snap)
         when (snap.phase) {

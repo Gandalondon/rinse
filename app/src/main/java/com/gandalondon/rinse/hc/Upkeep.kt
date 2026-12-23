@@ -14,6 +14,8 @@ import java.util.concurrent.TimeUnit
  *  - Present adds an alert, Off or Confirmed removes it.
  *  - If the wash finishes while listening, what was heard replaces the old list,
  *    so a refill drops off after the next wash even if Bosch never sends Off.
+ *  - Already done (in the app) drops what is showing and mutes it for two weeks,
+ *    as Bosch can keep repeating a reminder it has not had confirmed.
  */
 object Upkeep {
     private const val P = "Dishcare.Dishwasher.Event."

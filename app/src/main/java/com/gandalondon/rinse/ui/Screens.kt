@@ -65,7 +65,7 @@ fun RinseApp(vm: RinseViewModel, ui: Ui, openUrl: (String) -> Unit) {
                     Phase.Unlinked -> Unlinked(vm, ui, p, openUrl)
                     Phase.Idle, Phase.Starting -> Idle(vm, ui, p)
                     Phase.Running -> Running(vm, ui, p)
-                    Phase.Done -> DoneScreen(ui, p)
+                    Phase.Done -> DoneScreen(vm, ui, p)
                     Phase.Blocked -> Blocked(vm, ui, p)
                 }
             }
@@ -82,6 +82,11 @@ private fun ColumnScope.Idle(vm: RinseViewModel, ui: Ui, p: Palette) {
         icon = Icons.Filled.Settings, iconLabel = "Tonight's programme", onIcon = vm::openSettings)
     Spacer(Modifier.weight(1f))
     val starting = ui.busy || ui.snap.phase == Phase.Starting
+    // Above Start, so Start never moves under a thumb in the dark.
+    if (!starting && Rinse.store(c).upkeep.isNotEmpty()) {
+        Pill("Already done", p, filled = false, onClick = vm::alreadyDone)
+        Spacer(Modifier.height(16.dp))
+    }
     Pill(if (starting) "Starting" else "Start", p, filled = true, onClick = vm::start)
 }
 
@@ -102,8 +107,13 @@ private fun ColumnScope.Running(vm: RinseViewModel, ui: Ui, p: Palette) {
 }
 
 @Composable
-private fun ColumnScope.DoneScreen(ui: Ui, p: Palette) {
-    Heading(Rinse.statement(LocalContext.current, ui.snap), p)
+private fun ColumnScope.DoneScreen(vm: RinseViewModel, ui: Ui, p: Palette) {
+    val c = LocalContext.current
+    Heading(Rinse.statement(c, ui.snap), p)
+    if (Rinse.store(c).upkeep.isNotEmpty()) {
+        Spacer(Modifier.weight(1f))
+        Pill("Already done", p, filled = false, onClick = vm::alreadyDone)
+    }
 }
 
 @Composable

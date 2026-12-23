@@ -30,6 +30,8 @@ Open Rinse and tap Sign in. The Bosch page opens: sign in with the Bosch app acc
 
 Home Connect only announces these live, as a wash ends. Rinse wakes six minutes before the expected finish, listens until just after it, and keeps what it hears. Present adds an alert; Off or Confirmed removes it. If the wash finished while listening, what it announced replaces the old list, so a refill drops off after the next wash even if Bosch never sends Off.
 
+Already done, shown only when there is a message, clears it from the app, widget and notification, and ignores the same alert for two weeks. A wash blocked by no salt is the exception: that always shows.
+
 ## Copy rule
 
 Every screen, the widget and the notification lead with one statement and nothing in small print: Clean. / Clean. Add salt. / Washing, done at 05:10. / Door open. Close it, then try again.

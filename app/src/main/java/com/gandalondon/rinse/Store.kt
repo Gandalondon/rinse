@@ -66,10 +66,21 @@ class Store(context: Context) {
         get() = p.getLong("notifiedEnd", 0)
         set(v) = p.edit().putLong("notifiedEnd", v).apply()
 
-    /** Upkeep alerts heard from the dishwasher (event keys). */
+    /** Upkeep alerts heard from the dishwasher (event keys), minus any marked as already done. */
     var upkeep: Set<String>
-        get() = p.getStringSet("upkeep", emptySet()) ?: emptySet()
+        get() = (p.getStringSet("upkeep", emptySet()) ?: emptySet()).filterNot { isMuted(it) }.toSet()
         set(v) = p.edit().putStringSet("upkeep", HashSet(v)).apply()
+
+    /** Already done: drops every alert showing now, and ignores the same ones for two weeks. */
+    fun dismissUpkeep() {
+        val until = System.currentTimeMillis() + 14 * 24 * 3_600_000L
+        val e = p.edit()
+        // A wash blocked by no salt is never ignored: that one stops the machine.
+        upkeep.filterNot { it.endsWith("ProgramBlockedSaltLack") }.forEach { e.putLong("mute_$it", until) }
+        e.putStringSet("upkeep", HashSet()).apply()
+    }
+
+    private fun isMuted(key: String) = System.currentTimeMillis() < p.getLong("mute_$key", 0)
 
     /** Learned programme lengths in minutes, keyed by programme. */
     fun minutes(key: String): Int? =
