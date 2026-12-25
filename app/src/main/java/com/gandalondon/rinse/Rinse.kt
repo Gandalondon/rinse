@@ -37,6 +37,13 @@ object Rinse {
 
     suspend fun stop(c: Context): Snapshot = withContext(Dispatchers.IO) { dishwasher(c).stop() }.also { publish(c, it) }
 
+    /** Emptied: Clean is over, back to the start screen. For when the door was not seen open. */
+    fun emptied(c: Context): Snapshot {
+        val s = store(c)
+        s.emptied = true
+        return Snapshot(Phase.Idle, s.program).also { s.snapshot = it; publish(c, it) }
+    }
+
     /** Already done: clears the salt, rinse aid, filter and care message from the app, widget and notification. */
     fun dismissUpkeep(c: Context) {
         store(c).dismissUpkeep()

@@ -53,11 +53,22 @@ class RinseViewModel(app: Application) : AndroidViewModel(app) {
 
     fun pause() { polling?.cancel() }
 
-    fun start() = act { Rinse.start(c) }
+    fun start() {
+        // Start appears where Emptied was: a double tap must not start a wash.
+        if (System.currentTimeMillis() - emptiedAt < 1_500) return
+        act { Rinse.start(c) }
+    }
     fun stop() = act { Rinse.stop(c) }
 
     fun retry() = act {
         if (_ui.value.snap.retryStart) Rinse.start(c) else Rinse.refresh(c)
+    }
+
+    private var emptiedAt = 0L
+
+    fun emptied() {
+        emptiedAt = System.currentTimeMillis()
+        _ui.value = _ui.value.copy(snap = Rinse.emptied(c))
     }
 
     fun alreadyDone() {

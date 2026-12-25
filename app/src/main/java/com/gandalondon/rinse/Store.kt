@@ -66,6 +66,11 @@ class Store(context: Context) {
         get() = p.getLong("notifiedEnd", 0)
         set(v) = p.edit().putLong("notifiedEnd", v).apply()
 
+    /** Emptied was tapped: do not show Clean again until another wash has run. */
+    var emptied: Boolean
+        get() = p.getBoolean("emptied", false)
+        set(v) = p.edit().putBoolean("emptied", v).apply()
+
     /** Upkeep alerts heard from the dishwasher (event keys), minus any marked as already done. */
     var upkeep: Set<String>
         get() = (p.getStringSet("upkeep", emptySet()) ?: emptySet()).filterNot { isMuted(it) }.toSet()

@@ -31,7 +31,10 @@ class Dishwasher(private val store: Store) {
 
     /** Fetches the current state and caches it. Never throws: problems become a Blocked snapshot. */
     fun refresh(): Snapshot {
-        val snap = guard { read() }
+        // Emptied was tapped: the dishwasher may go on saying Finished, but Clean is over.
+        val snap = guard { read() }.let {
+            if (it.phase == Phase.Done && store.emptied) Snapshot(Phase.Idle, store.program) else it
+        }
         store.snapshot = snap
         return snap
     }
@@ -62,7 +65,7 @@ class Dishwasher(private val store: Store) {
 
     /** We were tracking a wash (or already showing Clean) that should be over by now. */
     private fun washEnded(prev: Snapshot): Boolean = when (prev.phase) {
-        // Clean lasts until the door is seen open, or 18:00 that day at the latest (Ran often sleeps
+        // Clean lasts until Emptied is tapped, the door is seen open, or 18:00 that day at the latest (Ran often sleeps
         // through the unloading, so the door is not always seen). A wash ending after 18:00 keeps 12 hours.
         Phase.Done -> now() < cleanUntil(prev.endAt)
         Phase.Running -> now() > prev.endAt - 15 * 60_000L         // finishing or finished
@@ -86,6 +89,7 @@ class Dishwasher(private val store: Store) {
     private var opState = ""
 
     private fun running(): Snapshot {
+        store.emptied = false // a new wash, so Clean can show again
         val active = api.get("$ha/programs/active").getJSONObject("data")
         val key = active.optString("key").ifEmpty { store.snapshot.programKey }
         val opts = options(active.optJSONArray("options"))
@@ -144,6 +148,7 @@ class Dishwasher(private val store: Store) {
             api.put("$ha/programs/active", JSONObject().put("data",
                 JSONObject().put("key", key).put("options", options)))
             store.tonight = null
+            store.emptied = false
             val startAt = if (delay > 0) now() + delay * 1000 else 0
             Snapshot(Phase.Running, key, endAt = (if (startAt > 0) startAt else now()) + (store.minutes(key) ?: 120) * 60_000L, startAt = startAt)
         }

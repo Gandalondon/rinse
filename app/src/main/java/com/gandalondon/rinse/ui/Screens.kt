@@ -110,10 +110,12 @@ private fun ColumnScope.Running(vm: RinseViewModel, ui: Ui, p: Palette) {
 private fun ColumnScope.DoneScreen(vm: RinseViewModel, ui: Ui, p: Palette) {
     val c = LocalContext.current
     Heading(Rinse.statement(c, ui.snap), p)
+    Spacer(Modifier.weight(1f))
     if (Rinse.store(c).upkeep.isNotEmpty()) {
-        Spacer(Modifier.weight(1f))
         Pill("Already done", p, filled = false, onClick = vm::alreadyDone)
+        Spacer(Modifier.height(16.dp))
     }
+    Pill("Emptied", p, filled = true, onClick = vm::emptied)
 }
 
 @Composable
